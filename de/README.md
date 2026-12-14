@@ -2,7 +2,7 @@
 
 [English](../en/README.md) · [Startseite](../README.md)
 
-Dieser Überblick beschreibt urBackHive **0.11.0**.
+**Version 0.13.0** · [Sicherung einrichten](sicherung.md) · [Prüfungen verstehen](wartung.md) · [Nach einem Ausfall weitersichern](wiederherstellung.md#auf-dem-ersatz-nas-weitersichern)
 
 ## Wie UrBackup funktioniert
 
@@ -66,13 +66,22 @@ Ein Cloud-Wiederherstellungspunkt hält die Daten und ihren Katalog auf demselbe
 
 Beim ersten Lauf entsteht eine **Vollbasis**. Sie enthält alles, was zum Wiederherstellen des ausgewählten Bestands benötigt wird. Folgende Läufe können unveränderte Stände weiterverwenden und die Änderungen als Btrfs-Deltas übertragen. Dadurch hängt der tägliche Upload vor allem davon ab, welche Sicherungen neu hinzugekommen sind und wie viel sich darin geändert hat. [Btrfs-Dokumentation zu Voll- und Änderungsübertragungen](https://btrfs.readthedocs.io/en/stable/Send-receive.html)
 
-urBackHive läuft eigenständig auf dem NAS. Ein lokaler Erfassungsdienst erstellt die zusammengehörigen Momentaufnahmen. Die Weboberfläche steuert die Aufträge und zeigt den Fortschritt bis zur Bestätigung in pCloud. Profile legen Quelle, Ziel, Zeitplan, Aufbewahrung und Uploadregeln fest. Für die Bedienung stehen ein helles und ein dunkles Farbschema zur Wahl. Der Browser merkt sich die Auswahl.
+urBackHive läuft eigenständig auf dem NAS. Unter **Profile** siehst du Quelle, Ziel, Zeitplan, Aufbewahrung und Uploadregeln zusammen mit dem letzten Ergebnis. Beim Anlegen und Bearbeiten öffnen die Fragezeichen Erklärungen zu den einzelnen Optionen. Die Weboberfläche bietet ein helles und ein dunkles Farbschema. Der Browser merkt sich die Auswahl.
+
+## Was verrät der letzte Lauf?
+
+| Deine Frage | Wo du die Antwort findest |
+| --- | --- |
+| Wie aktuell ist die Kopie? | In der Übersicht steht, wann urBackHive den Stand **erfasst** hat. Die Bestätigung in pCloud kann Stunden später erfolgen. |
+| Wurde die Quelle geprüft? | Die [Quellprüfung](wartung.md#die-quellprüfung-lesen) zählt verglichene und ausgelassene Stichproben. |
+| Kann ich Daten zurückholen? | Unter [Wartung](wartung.md) siehst du Bestandsprüfung, zurückgelesene Stichproben und den jeweils geprüften Stand. |
+| Wie viel Platz braucht urBackHive? | **Btrfs & Speicher** zeigt die [Belegung pro Cloud-Ziel](btrfs.md#die-belegung-in-pcloud-lesen) neben dem gesamten pCloud-Konto. |
 
 ## Welcher Weg passt zum Ausfall?
 
 - **Eine Datei fehlt.** Öffne den passenden lokalen Stand oder rufe die benötigte Datei aus pCloud ab.
 - **Eine Datei steckt in einem Image.** Öffne das unterstützte Abbild schreibgeschützt und kopiere die benötigte Datei heraus.
 - **Der UrBackup-Katalog ist beschädigt.** Stelle den passenden Serverzustand in einer getrennten Instanz wieder her und prüfe seine Zuordnung zu den vorhandenen Daten.
-- **Das NAS ist ausgefallen.** Lade einen bestätigten Cloud-Stand auf ein Ersatz-NAS oder in die Notfall-VM und baue UrBackup mit Datenbank und Sicherungsdaten wieder auf.
+- **Das NAS ist ausgefallen.** Baue UrBackup mit Datenbank und Sicherungsdaten auf einem Ersatz-NAS oder in der Notfall-VM wieder auf. Auf dem Ersatz-NAS kannst du anschließend [die bisherige Sicherungskette prüfen und fortsetzen](wiederherstellung.md#auf-dem-ersatz-nas-weitersichern).
 
 [Sicherung einrichten](sicherung.md) · [Btrfs verstehen](btrfs.md) · [Wiederherstellung auswählen](wiederherstellung.md) · [Notfall vorbereiten](betrieb.md)

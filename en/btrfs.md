@@ -23,13 +23,22 @@ This is called **copy-on-write**. In the diagram, both points reference A, C, an
 
 [UrBackup manual on Btrfs and Raw-CoW](https://www.urbackup.org/ServerAdminGuide-v2.5.x.pdf#page=35) · [Btrfs documentation on compression](https://btrfs.readthedocs.io/en/stable/Compression.html)
 
-## Three different sizes
+## Four measurements for four questions
 
-1. **Logical size of a recovery point.** This is the amount of data visible when looking at the complete file tree or image. A single block can contribute to the logical size of several points.
-2. **Space occupied on the NAS.** Shared blocks occupy physical space only once within that filesystem. Btrfs compression can reduce their footprint further.
-3. **Cloud upload size.** The first full baseline sends the data needed for reconstruction. Subsequent runs send the relevant delta and server state, with any compression savings and storage metadata accounted for. Total pCloud usage also includes older recovery points and their baselines.
+1. **How large is a backup?** The logical size describes the visible file tree or disk image. One block can contribute to the logical size of several points.
+2. **How much space does the NAS use?** Shared blocks occupy space only once within the filesystem. Btrfs compression can reduce the footprint further.
+3. **How much data will the next run send?** This depends on the baseline or deltas required, the matching server state, compression during upload and supporting metadata.
+4. **How much space does urBackHive occupy in pCloud?** This includes retained cloud data, older baselines still in use and incomplete uploads. A shared baseline counts once within a destination.
 
-These figures answer different questions. Physical usage matters for capacity on the NAS. The amount of data to send is the main factor for the next cloud upload duration.
+## Read pCloud usage
+
+Select **urBackHive in pCloud** on the dashboard. Under **Btrfs & Speicher**, each destination shows the measurement time, file count and space used by data segments, separate file indexes, manifests and signatures. The latter describe the recovery points and allow them to be verified. The adjacent figure shows usage across the entire pCloud account.
+
+**Example.** An account holds 120 GiB, of which 50 GiB belongs to a single urBackHive destination. The remaining 70 GiB belongs to other content. If today’s upload adds 2 GiB and retention frees 1 GiB, the active backup set grows to 51 GiB.
+
+The active backup total excludes trash, older file revisions and unrelated files. Compare multiple destinations separately because their folders can overlap. Check the timestamp. If a measurement fails, the last successful reading may still be visible. **Unavailable** means there is no reading.
+
+[How retention works](backup.md#the-baseline-later-runs-and-retention) · [Low space warnings](maintenance.md#check-the-cloud-inventory)
 
 ## Why keep a copy in pCloud as well?
 

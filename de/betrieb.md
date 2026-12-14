@@ -1,6 +1,6 @@
 # Betrieb und Notfallvorsorge
 
-[English](../en/operations.md) · [Überblick](README.md) · [Wiederherstellung](wiederherstellung.md)
+[English](../en/operations.md) · [Überblick](README.md) · [Wiederherstellung](wiederherstellung.md) · [Wartung](wartung.md)
 
 Ein bestätigter Cloud-Stand schützt den UrBackup-Bestand bei einem Ausfall des NAS. Für den Wiederaufbau brauchst du zusätzlich eine startfähige Umgebung, Zugriff auf pCloud und das persönliche Schlüsselpaket. Diese Dinge lassen sich vor einem Ausfall zusammenstellen.
 
@@ -17,6 +17,8 @@ Bewahre eine Kopie des Notfallpakets außerhalb des NAS auf, etwa auf einem gesc
 
 Das Notfallpaket soll zur eingesetzten UrBackup-Version und zur erwarteten Wiederherstellungsumgebung passen. Nach einer Änderung des Servers die benötigte Rettungsumgebung und die Anleitung überprüfen.
 
+**Lesen oder weitersichern?** Für den Abruf in der Notfall-VM genügt das Lesepaket. Wer die Sicherungen nach einem NAS-Ausfall weiterführen möchte, benötigt das vollständige Schlüsselpaket. Halte auch die Möglichkeit zur Anmeldung bei pCloud unabhängig vom NAS verfügbar. Die [Anleitung für ein Ersatz-NAS](wiederherstellung.md#auf-dem-ersatz-nas-weitersichern) erklärt den Übergang.
+
 ## Zeitplan und Übertragung im Alltag
 
 - Das Erfassungsfenster nach den üblichen Client-Sicherungen und der UrBackup-Wartung einplanen. Den Fortschritt aktiver UrBackup-Aufgaben beim Planen berücksichtigen.
@@ -25,17 +27,28 @@ Das Notfallpaket soll zur eingesetzten UrBackup-Version und zur erwarteten Wiede
 - Wird eine Übertragung unterbrochen, denselben Auftrag fortsetzen. Bereits bestätigte Teile können wiederverwendet werden. Eine Pause kann die Internetverbindung während einer langen Übertragung freigeben.
 - Freien Platz sowohl am NAS als auch im pCloud-Konto kontrollieren. Auf dem NAS können ältere, noch benötigte Snapshots Datenblöcke belegen. In pCloud gilt das für benötigte Basen und Deltas.
 
+## Bei einer Unterbrechung
+
+| Anzeige oder Situation | Was du tun kannst |
+| --- | --- |
+| UrBackup arbeitet noch | Warte bis zum Ende der eingestellten Wartefrist. Diese gilt auch, wenn UrBackup vor der Erfassung erneut beschäftigt ist. |
+| Übertragung pausiert | Wähle **Weiter** beim selben Auftrag. **Abbrechen** beendet den Auftrag nach Bestätigung. |
+| Bestätigung von pCloud steht aus | Bewahre den Inhalt des Uploadpuffers auf. urBackHive kontrolliert, ob das Segment angekommen ist. Vermeide einen parallelen Neustart desselben Backups. |
+| Angaben zum Abschluss fehlen | Prüfe im Protokoll den letzten bestätigten Stand und den freien Platz auf dem NAS. Ein vollständig gefüllter Fortschrittsbalken allein reicht als Bestätigung nicht aus. |
+
 ## Weboberfläche und Protokoll
 
-Die Übersicht zeigt laufende Aufträge und den letzten bestätigten Cloud-Stand. Im Protokoll stehen auch Wechsel der Uploadlimits nach Zeitplan, Übertragungsunterbrechungen und fehlende Dateiindizes. Die Speicheransichten helfen dabei, die Btrfs-Belegung auf dem NAS und den Füllstand des pCloud-Kontos einzuschätzen. Die Uploadanzeige weist die Kompression anhand der bereits verarbeiteten Segmente aus.
+Auf der Profilseite siehst du die Einstellungen und das Ergebnis des letzten Laufs zusammen. Das Protokoll zeigt Wechsel der Uploadlimits, Verbindungsabbrüche, fehlende Dateiindizes und ausgelassene Quellvergleiche. Die Uploadanzeige ermittelt die Kompression anhand der bereits verarbeiteten Segmente.
+
+Unter [Wartung](wartung.md) kannst du den Bestand automatisch kontrollieren lassen, Dateien und Image-Blöcke probeweise zurücklesen und E-Mail-Hinweise einschalten. **Btrfs & Speicher** zeigt [NAS-Belegung, Speicher je Cloud-Ziel und Kontingent](btrfs.md#die-belegung-in-pcloud-lesen).
 
 Das sichtbare Protokoll lässt sich als Text exportieren. Mit Einrichtungsrechten kannst du **Protokoll und Übersicht leeren**. Danach zeigt die Übersicht laufende und seit dem Leeren neu abgeschlossene Aufträge. Der letzte bestätigte Cloud-Stand bleibt sichtbar. Die für Fortsetzung, Wiederherstellung und Aufbewahrung benötigten Auftragsdaten bleiben verfügbar.
 
 ## UrBackup-Server aktualisieren
 
-Für einen unterstützten UrBackup-Docker-Einzelcontainer kann die Weboberfläche nach einem Update suchen und es nach Freigabe installieren. Der Wechsel erfolgt bei ruhenden Aufträgen. urBackHive sichert den Serverzustand, prüft die Weboberfläche nach dem Start und hält den bisherigen Stand für eine kontrollierte Rückkehr bereit. Bei Docker-Compose-Installationen erfolgt die Aktualisierung über die Compose-Konfiguration.
+Für einen unterstützten UrBackup-Docker-Einzelcontainer kann die Weboberfläche nach einem Update suchen und es nach Freigabe installieren. Der Wechsel erfolgt bei ruhenden Aufträgen. urBackHive sichert den Serverzustand, prüft die Weboberfläche nach dem Start und hält den bisherigen Stand für eine kontrollierte Rückkehr bereit. Für Installationen mit Docker Compose verwendest du die bestehende Compose-Konfiguration.
 
-Nach einem erfolgreichen Wechsel erinnert die Oberfläche mit **Notfallpaket aktualisieren** daran, die Rettungsumgebung auf die neue UrBackup-Version abzustimmen. Der Hinweis bleibt sichtbar, bis du die Aktualisierung des Pakets bestätigst.
+Nach einem erfolgreichen Wechsel erinnert die Oberfläche mit **Notfallpaket aktualisieren** daran, die Rettungsumgebung auf die neue UrBackup-Version abzustimmen. Der Hinweis bleibt sichtbar, bis du die Aktualisierung des Pakets bestätigst. Wenn sich der Zustand während des Wechsels unerwartet ändert, kann die automatische Rückkehr gesperrt bleiben. Prüfe dann den bisherigen und den neuen Stand, bevor du den Dienst wieder für Clients freigibst.
 
 ## Wenn etwas wiederhergestellt werden muss
 

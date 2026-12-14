@@ -1,8 +1,8 @@
 # Die passende Wiederherstellung wählen
 
-[English](../en/recovery.md) · [Überblick](README.md) · [Notfallvorsorge](betrieb.md)
+[English](../en/recovery.md) · [Überblick](README.md) · [Notfallvorsorge](betrieb.md) · [Wartung](wartung.md) · [Ersatz-NAS](#auf-dem-ersatz-nas-weitersichern)
 
-Beginne mit dem gewünschten Ergebnis. Eine fehlende Datei, eine beschädigte Datenbank und ein ausgefallenes NAS erfordern jeweils einen anderen Umfang. In der Vorschau siehst du, was geladen wird und wie viel Speicher der Arbeitsbereich benötigt.
+Beginne mit dem gewünschten Ergebnis. Eine fehlende Datei, eine beschädigte Datenbank und ein ausgefallenes NAS erfordern jeweils einen anderen Umfang. In der Vorschau siehst du, was geladen wird und wie viel Speicher der Arbeitsbereich benötigt. Die Fragezeichen neben den Optionen erklären die Auswahl vor dem Start.
 
 ![Drei Wiederherstellungswege. Eine Datei aus dem passenden Stand öffnen, den UrBackup-Katalog mit der Datenbank wiederherstellen oder den vollständigen Server mit Datenbank und Sicherungen neu aufbauen.](../bilder/de/wiederherstellung.png)
 
@@ -42,11 +42,36 @@ Eine spätere Übernahme in die vorhandene Installation ist ein eigener, kontrol
 ## Den UrBackup-Bestand aus pCloud wiederaufbauen
 
 1. **Ersatzumgebung vorbereiten.** Auf einem kompatiblen Ersatz-NAS kann ein Installationsassistent die urBackHive-Dienste und den Btrfs-Arbeitsbereich vorbereiten. Alternativ lässt sich die Notfall-VM auf einem geeigneten Rechner starten. Das Wiederherstellungsziel braucht ausreichend freien Speicher für die rekonstruierten Btrfs-Daten und den Serverzustand.
-2. **Zugang und Schlüssel bereitstellen.** pCloud verbinden und das separat aufbewahrte Wiederherstellungsschlüsselpaket in der Wiederherstellungsumgebung öffnen.
+2. **Zugang und Schlüssel bereitstellen.** Verbinde dich mit pCloud und öffne das passende Schlüsselpaket. Für das Lesen in der Notfall-VM genügt das Lesepaket. Für den Weiterbetrieb auf dem Ersatz-NAS brauchst du das vollständige Paket.
 3. **Zeitpunkt und Umfang wählen.** Einen bestätigten Cloud-Stand wählen und den kompletten Wiederaufbau mit Datei- und Image-Sicherungen sowie UrBackup-Serverzustand starten.
 4. **Daten zurückholen und zuordnen.** urBackHive lädt die für den Zeitpunkt benötigte Vollbasis und die zugehörigen Änderungen, prüft sie und setzt Daten und Katalog passend zusammen.
 5. **Ersatzserver öffnen.** UrBackup zunächst getrennt öffnen. Die erwarteten Rechner und Datenstände prüfen und eine wichtige Datei öffnen. Danach kann die Ersatzinstanz für den produktiven Betrieb vorbereitet werden.
+Plane **Downloadmenge und freien Platz** getrennt. Die Vorschau berücksichtigt den Platz für die wiederhergestellten Daten, den gleichzeitig benötigten Puffer und Reserven. Auch wenn eine Cloud-Kopie stark komprimiert ist, muss der vollständige Datenbestand am Ziel Platz finden.
 
+## Auf dem Ersatz-NAS weitersichern
+
+Ein funktionsfähiger Ersatzserver ist der erste Schritt. Danach muss urBackHive prüfen, ob die wiederhergestellten Btrfs-Stände zu den bereits vorhandenen Daten in pCloud passen. Bei erfolgreichem Abgleich lassen sich die nächsten Änderungen übertragen, ohne alle bisherigen Sicherungen erneut hochzuladen.
+
+![Nach dem vollständigen Wiederaufbau auf dem Ersatz-NAS wird UrBackup isoliert geprüft. Eine passende Basis erlaubt die Fortsetzung. Bei gesperrter Fortsetzung zuerst die Zuordnung prüfen. Eine neue Vollbasis erfordert eine eigene Freigabe.](../bilder/de/ersatz-nas.png)
+
+### Vor der Freigabe
+
+1. **Nur ein aktiver Server.** Halte das alte NAS vom Clientnetz getrennt. Lass den automatischen Cloud-Zeitplan auf dem Ersatz-NAS zunächst ausgeschaltet.
+2. **Vollständig wiederherstellen.** Wähle im NAS-Assistenten Btrfs für die Sicherungsdaten und eine geeignete ext4-Ablage für die UrBackup-Datenbank. Stelle den gesamten Stand in einem eigenen Arbeitsbereich wieder her. Für die spätere Fortsetzung benötigst du das vollständige Schlüsselpaket, mit dem urBackHive neue Sicherungsstände signieren kann.
+3. **Isoliert kontrollieren.** Öffne den wiederhergestellten UrBackup-Server getrennt vom produktiven Netz. Prüfe Clients, Sicherungszeitpunkte und den Inhalt einer wichtigen Datei. Behalte die schreibgeschützten Stände des vollständigen Wiederaufbaus. Eine einzelne zurückgeholte Datei oder nur der Katalog reichen als Grundlage nicht aus.
+4. **Zuordnung prüfen.** Wähle im Assistenten **Erfassung anbinden**. Öffne anschließend **Profile → Ersatz-NAS prüfen → Inkrementelle Fortsetzung prüfen**. Vergleiche Quelle, pCloud-Ziel und Zeitpunkt in der Vorschau. Die Prüfung startet keinen Upload.
+
+### Was bedeutet das Ergebnis?
+
+| Ergebnis | Wie du vorgehst |
+| --- | --- |
+| Der Stand passt zur Cloud-Kopie. | Wähle **Fortsetzung bestätigen**. Für bereits zugeordnete Daten können die nächsten Änderungen als Deltas übertragen werden. Neue Clients oder Laufwerke ohne passende Basis benötigen eventuell eine eigene Vollübertragung. |
+| Die Fortsetzung bleibt gesperrt. | Lass den Zeitplan aus. Prüfe Profil, pCloud-Ordner, Verbindung und die Einbindung der wiederhergestellten Daten. Wiederhole die Prüfung, sobald die Ursache behoben ist. |
+| Du willst bewusst neu beginnen. | **Neue Sicherungskette vorbereiten** zeigt die Alternative. Erst **Neue Vollbasis ausdrücklich erlauben** gibt sie frei. Plane genügend Zeit und Speicher für einen möglicherweise vollständigen Upload ein. |
+
+**Was bleibt erhalten?** Bei beiden Freigabewegen schützt urBackHive die bisherigen Cloud-Stände vor der automatischen Bereinigung. Sie können dadurch mehr Speicher belegen, als die normale Aufbewahrung erwarten lässt.
+
+**Nach der Freigabe** kannst du den Zeitplan aktivieren. Warte die erste neue Clientsicherung und die nächste bestätigte Cloud-Kopie ab. Hole anschließend je eine Datei aus einem früheren und dem neuen Stand zurück und prüfe ihren Inhalt. Die [automatische Wiederherstellungsprobe](wartung.md) ergänzt diese gezielte Kontrolle.
 Ein vollständiger Wiederaufbau benötigt Platz für die rekonstruierten Daten. Die verschlüsselte Cloud-Größe gibt eine Orientierung für den Download. Die Vorschau für den Arbeitsbereich ist der Maßstab für den freien Speicher auf dem Ersatzgerät.
 
 [Notfallvorsorge](betrieb.md) · [Die Rolle der Btrfs-Basis verstehen](btrfs.md)

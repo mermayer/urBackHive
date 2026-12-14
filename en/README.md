@@ -2,7 +2,7 @@
 
 [Deutsch](../de/README.md) · [Home](../README.md)
 
-This overview describes urBackHive **0.11.0**.
+**Version 0.13.0** · [Set up a backup](backup.md) · [Understand the checks](maintenance.md) · [Continue backups after a failure](recovery.md#continue-backups-on-a-replacement-nas)
 
 ## How UrBackup works
 
@@ -66,13 +66,22 @@ A cloud recovery point pairs the backup data with the catalog from the same capt
 
 The first run creates a **full baseline**. It contains everything needed to recover the selected set of backups. Later runs can reuse unchanged points and send changes as Btrfs deltas. The size of an everyday upload therefore depends mainly on the backups added since the last capture and the amount that changed within them. [Btrfs documentation on full and incremental transfers](https://btrfs.readthedocs.io/en/stable/Send-receive.html)
 
-urBackHive runs independently on the NAS. A local capture service takes the matching snapshots. The web interface controls jobs and shows their progress through confirmation in pCloud. Profiles define the source, destination, schedule, retention, and upload rules. The interface offers light and dark themes. The browser remembers your choice.
+urBackHive runs independently on the NAS. Each profile groups the source, destination, schedule, retention policy and upload rules with the latest result. Select a question mark in the profile editor to see what an option does. The web interface offers light and dark themes. The browser remembers your choice.
+
+## What does the last run tell you?
+
+| Your question | Where to look |
+| --- | --- |
+| How recent is the copy? | The dashboard shows when urBackHive **captured** the data. Cloud confirmation can come hours later. |
+| Was the source checked? | The [source check](maintenance.md#read-the-source-check) counts the samples compared and skipped. |
+| Can I retrieve my data? | [Maintenance](maintenance.md) shows the inventory check, samples read back and the recovery point each result covers. |
+| How much space does urBackHive use? | The storage overview shows [usage per cloud destination](btrfs.md#read-pcloud-usage) alongside total pCloud account usage. |
 
 ## Which recovery path fits?
 
 - **A file is missing.** Open a suitable local recovery point or retrieve the file from pCloud.
 - **A file is inside a disk image.** Open the supported image in read-only mode and copy out the file.
 - **The UrBackup catalog is damaged.** Restore the matching server state to a separate instance and check its relationship to the existing backup data.
-- **The NAS has failed.** Retrieve a confirmed cloud point on a replacement NAS or in the recovery VM and rebuild UrBackup with its database and backup data.
+- **The NAS has failed.** Rebuild UrBackup with its database and backups on a replacement NAS or in the recovery VM. On the replacement NAS, you can then [check and continue the existing backup chain](recovery.md#continue-backups-on-a-replacement-nas).
 
 [Set up cloud backup](backup.md) · [Understand Btrfs](btrfs.md) · [Choose a recovery path](recovery.md) · [Prepare for an outage](operations.md)

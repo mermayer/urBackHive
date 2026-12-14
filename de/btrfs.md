@@ -23,13 +23,22 @@ Das Verfahren heißt **Copy-on-Write**. Im Bild oben referenzieren beide Sicheru
 
 [UrBackup-Handbuch zu Btrfs und Raw-CoW](https://www.urbackup.org/ServerAdminGuide-v2.5.x.pdf#page=35) · [Btrfs-Dokumentation zur Kompression](https://btrfs.readthedocs.io/en/stable/Compression.html)
 
-## Drei verschiedene Größen
+## Vier Größen, vier Fragen
 
-1. **Logische Größe eines Sicherungsstands.** So viele Daten sieht man, wenn man den vollständigen Dateibaum oder das Image betrachtet. Derselbe Block kann in mehreren Ständen zu dieser Summe beitragen.
-2. **Belegter Platz auf dem NAS.** Gemeinsam genutzte Blöcke liegen physisch nur einmal im betreffenden Dateisystem. Btrfs-Kompression kann ihre Belegung zusätzlich senken.
-3. **Größe des Cloud-Uploads.** Bei der ersten Vollbasis zählt der für den Wiederaufbau nötige Bestand. Später zählt das übertragene Delta samt Serverzustand, abzüglich der erreichten Kompression und zuzüglich Verwaltungsdaten. Die gesamte pCloud-Belegung umfasst auch ältere Stände und Basisdaten.
+1. **Wie groß ist ein Sicherungsstand?** Die logische Größe beschreibt den sichtbaren Dateibaum oder das Image. Derselbe Block kann in mehreren Ständen zu dieser Summe beitragen.
+2. **Wie viel Platz belegen die Daten auf dem NAS?** Gemeinsam genutzte Blöcke belegen innerhalb des Dateisystems nur einmal Platz. Btrfs-Kompression kann den Bedarf weiter senken.
+3. **Wie viel geht beim nächsten Lauf über die Leitung?** Dafür zählen die Vollbasis oder die nötigen Deltas, der zum Stand gehörende Serverzustand, die Kompression beim Upload und die Verwaltungsdaten.
+4. **Wie viel belegt urBackHive in pCloud?** Dazu gehören alle noch benötigten Cloud-Daten einschließlich älterer Basen und noch nicht abgeschlossener Übertragungen. Eine gemeinsam genutzte Basis zählt im selben Ziel nur einmal.
 
-Die drei Zahlen beantworten unterschiedliche Fragen. Für den Platz auf dem NAS ist die physische Belegung relevant. Für die Dauer des nächsten Cloud-Laufs zählt vor allem die anfallende Übertragungsmenge.
+## Die Belegung in pCloud lesen
+
+Wähle **Übersicht → urBackHive in pCloud**. Unter **Btrfs & Speicher** siehst du für jedes Ziel den Messzeitpunkt, die Dateianzahl und die Aufteilung in Datensegmente, separate Dateiindizes sowie Manifeste und Signaturen. Letztere beschreiben die gesicherten Stände und ermöglichen ihre Prüfung. Daneben zeigt urBackHive die Belegung des gesamten pCloud-Kontos.
+
+**Rechenbeispiel.** Im Konto liegen 120 GiB, davon entfallen 50 GiB auf ein einziges urBackHive-Ziel. Die übrigen 70 GiB gehören zu anderen Inhalten. Lädt urBackHive heute 2 GiB hoch und gibt die Aufbewahrung gleichzeitig 1 GiB frei, wächst der aktive Bestand auf 51 GiB.
+
+Papierkorb, frühere Dateirevisionen und fremde Dateien zählen nicht zur aktiven Sicherung. Bei mehreren Zielen vergleiche die Einzelwerte, weil sich Ordner überschneiden können. Achte auf den Zeitstempel. Nach einer fehlgeschlagenen Messung kann noch der letzte erfolgreiche Wert zu sehen sein. **Nicht verfügbar** bedeutet, dass ein Messwert fehlt.
+
+[Wie die Aufbewahrung funktioniert](sicherung.md#vollbasis-folgeaufträge-und-aufbewahrung) · [Wann der freie Platz knapp wird](wartung.md#den-cloud-bestand-kontrollieren)
 
 ## Warum zusätzlich nach pCloud sichern?
 

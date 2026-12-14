@@ -1,8 +1,8 @@
 # Choose the right recovery path
 
-[Deutsch](../de/wiederherstellung.md) · [Overview](README.md) · [Disaster preparedness](operations.md)
+[Deutsch](../de/wiederherstellung.md) · [Overview](README.md) · [Disaster preparedness](operations.md) · [Maintenance](maintenance.md) · [Replacement NAS](#continue-backups-on-a-replacement-nas)
 
-Start with the outcome you need. A missing file, a damaged database, and a failed NAS require different amounts of data. The preview shows what will be downloaded and how much working space the recovery needs.
+Start with the outcome you need. A missing file, a damaged database, and a failed NAS require different amounts of data. The preview shows what will be downloaded and how much working space the recovery needs. Select the question marks beside the options to see what each choice involves before starting.
 
 ![Three recovery paths. Open a file from the appropriate point, recover the UrBackup catalog from its database, or rebuild the complete server with its database and backup data.](../bilder/en/recovery.png)
 
@@ -42,11 +42,36 @@ Switching an existing installation over to the recovered state is a separate, co
 ## Rebuild UrBackup and its backups from pCloud
 
 1. **Prepare the replacement environment.** On a compatible replacement NAS, a setup wizard can prepare the urBackHive services and the Btrfs workspace. You can also start the recovery VM on a suitable computer. The recovery target needs enough free storage for the rebuilt Btrfs data and server state.
-2. **Provide access and the key.** Connect to pCloud and open the separately stored recovery key package in the recovery environment.
+2. **Provide access and the right key package.** Connect to pCloud and unlock the matching key package. The read-only package is enough to retrieve data in the recovery VM. Continuing backups on the replacement NAS requires the full package.
 3. **Choose the time and scope.** Select a confirmed cloud point and start the full rebuild, including file and image backups and the UrBackup server state.
 4. **Download and assemble.** urBackHive retrieves the required baseline and changes for the selected point, verifies them, and assembles the matching data and catalog.
 5. **Open the replacement server.** Start by opening UrBackup in isolation. Check for the expected computers and recovery points and open an important file. You can then prepare the replacement instance for production.
+Plan for **download volume and free space** separately. The preview accounts for the restored data, the largest buffer needed at any one time and spare capacity. Even a heavily compressed cloud copy needs room for the full set of recovered data at its destination.
 
+## Continue backups on a replacement NAS
+
+Getting UrBackup running again is the first step. Before resuming uploads, urBackHive checks whether the restored Btrfs snapshots match the data already in pCloud. A successful match lets you send the next changes without uploading all your existing backups again.
+
+![Rebuild the complete point on a replacement NAS and check UrBackup in isolation. A matching baseline allows incremental backups to resume. If blocked, check the source and destination first. A new baseline requires separate approval.](../bilder/en/replacement-nas.png)
+
+### Before you approve the next backup
+
+1. **Keep one server active.** Keep the old NAS disconnected from the client network. Leave automatic cloud backups disabled on the replacement NAS for now.
+2. **Restore the full recovery point.** In the NAS setup wizard, select Btrfs for backup data and suitable ext4 storage for the UrBackup database. Restore the entire point into its own workspace. To resume backups you need the full key package, which lets urBackHive sign new recovery points.
+3. **Check the server in isolation.** Open the recovered UrBackup server away from the production network. Confirm the clients and backup dates, then open an important file. Keep the read-only snapshots from the full rebuild. Retrieving a single file or only the catalog cannot supply the required baseline.
+4. **Check the match.** Connect the restored data to the capture service in the wizard (**Erfassung anbinden**). In **Profiles** (*Profile*), choose **Ersatz-NAS prüfen** and then **Inkrementelle Fortsetzung prüfen**. Compare the source, pCloud destination and recovery time in the preview. The check starts no upload.
+
+### What does the result mean?
+
+| Result | What to do |
+| --- | --- |
+| The restored point matches the cloud copy. | Confirm continuation with **Fortsetzung bestätigen**. The next backup can use deltas for data with a matching baseline. New computers or drives may need an initial full transfer of their own. |
+| Continuation is blocked. | Keep the schedule off. Check the profile, pCloud folder, connection and access to the restored data. Repeat the check once the issue is resolved. |
+| You deliberately want to start over. | Select **Neue Sicherungskette vorbereiten** to preview a new chain. Use **Neue Vollbasis ausdrücklich erlauben** to authorize a new baseline separately. Allow enough time and storage for a potentially full upload. |
+
+**What happens to earlier copies?** Both choices protect existing cloud points from automatic cleanup. They can occupy more space than the usual retention policy suggests.
+
+**After approval**, enable the schedule. Wait for the first new client backup and the next confirmed cloud copy. Retrieve a file from an earlier point and one from the new point, then check their contents. [Automatic restore checks](maintenance.md) complement this targeted check.
 A full rebuild takes space for the reconstructed data. The encrypted cloud size helps estimate the download. Use the workspace estimate to check the free storage needed on the replacement device.
 
 [Disaster preparedness](operations.md) · [Understand the role of the Btrfs baseline](btrfs.md)
