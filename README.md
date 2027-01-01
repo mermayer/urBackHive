@@ -1,39 +1,45 @@
 # urBackHive
 
-**UrBackup-Sicherungen nach pCloud kopieren und wiederherstellen**
+**[Deutsch](de/README.md) · [English](en/README.md)** &nbsp; | &nbsp; urBackHive **0.15.0 R5** · urBackHive Rescue **0.7.0**
 
-**Back up and restore UrBackup with pCloud**
+**Eine Datei zurückholen oder den ganzen Server wiederaufbauen?** UrBackup sichert deine Rechner auf dem NAS. urBackHive kopiert die Sicherungen und den passenden UrBackup-Katalog verschlüsselt nach pCloud. Mit urBackHive Rescue kannst du unter Windows auch bei ausgefallenem NAS auf geeignete Sicherungsstände zugreifen.
 
-[Deutsch](de/README.md) · [English](en/README.md) · Version **0.13.0**
+**Need one file or a whole server?** UrBackup backs up your computers to a NAS. urBackHive copies the backups and their matching UrBackup catalog to pCloud in encrypted form. On Windows, urBackHive Rescue can retrieve files from supported backups even if the NAS is down.
 
-UrBackup sichert die Rechner im lokalen Netz. urBackHive legt eine verschlüsselte Kopie der Sicherungen und des zugehörigen UrBackup-Katalogs in pCloud ab. Damit kannst du eine einzelne Datei zurückholen oder nach einem NAS-Ausfall den gesamten UrBackup-Server wiederaufbauen.
+![Vom PC über UrBackup auf dem NAS zur verschlüsselten Cloud-Kopie. Rescue kann eine geprüfte Offlinekopie oder pCloud auch ohne das NAS lesen. PCs back up to a NAS, which sends an encrypted copy to pCloud. Rescue can read from pCloud or a verified offline drive without the NAS.](bilder/ueberblick.png)
 
-UrBackup backs up computers on your local network. urBackHive stores an encrypted copy of those backups and the matching UrBackup catalog in pCloud. You can retrieve a single file or rebuild the entire UrBackup server after a NAS failure.
+## Was ist ausgefallen? · What went wrong?
 
-![Datei- und Image-Sicherungen fließen vom UrBackup-NAS verschlüsselt nach pCloud. Von dort können Daten auf einer Ersatzumgebung wiederhergestellt werden. File and image backups move from the UrBackup NAS to pCloud as encrypted copies and can be recovered on a replacement system.](bilder/ueberblick.png)
+| Deutsch | English |
+| --- | --- |
+| [Eine Datei oder ein ganzer Ordner fehlt](de/rescue.md#dateien-und-ordner-zurückholen) | [A file or folder is missing](en/rescue.md#recover-files-and-folders) |
+| [Ich möchte ein Image schreibgeschützt durchsuchen](de/rescue.md#ein-image-im-explorer-öffnen) | [I want to browse an image read-only](en/rescue.md#browse-an-image-in-explorer) |
+| [Windows startet nicht mehr](de/rettungsmedium.md) | [Windows will not start](en/recovery-media.md) |
+| [NAS und Internet sind ausgefallen](de/geraete.md#die-offlinekopie) | [Both the NAS and internet access are down](en/devices.md#the-offline-copy) |
+| [Der UrBackup-Katalog oder das ganze NAS fehlt](de/wiederherstellung.md) | [The UrBackup catalog or the entire NAS is gone](en/recovery.md) |
 
-## Wegweiser / Guide
+## Wie funktioniert es? · How does it work?
+
+[UrBackup](https://www.urbackup.org/features.html) verwaltet die lokalen Datei- und Image-Sicherungen. Ein PC kann zum Beispiel seine Dokumente täglich und sein Systemlaufwerk sonntags sichern. Bei einem Ausfall am Mittwoch können die Dokumente in der Cloud jünger sein als das Windows-Image. Deshalb zeigt urBackHive beide Zeitpunkte pro Gerät.
+
+[UrBackup](https://www.urbackup.org/features.html) manages local file and disk image backups. A PC might back up documents every day and its system drive on Sundays. If it fails on Wednesday, the documents in the cloud may be newer than the Windows image. urBackHive shows both dates for each computer.
+
+![Die UrBackup-Clients senden Dateien und Volumes an einen zentralen Server. UrBackup clients send files and volumes to a central server.](bilder/urbackup-ablauf.png)
+
+## Wegweiser · Guide
 
 | Deutsch | English |
 | --- | --- |
 | [UrBackup verstehen und Lösungen vergleichen](de/README.md#wie-urbackup-funktioniert) | [How UrBackup works and how it compares](en/README.md#how-urbackup-works) |
-| [Die erste Sicherung einrichten](de/sicherung.md) | [Set up your first cloud backup](en/backup.md) |
-| [Btrfs, Deltas und Speicherverbrauch](de/btrfs.md) | [Btrfs, deltas and storage usage](en/btrfs.md) |
-| [Wartung, Wiederherstellungsproben und E-Mail](de/wartung.md) | [Maintenance, restore checks and email alerts](en/maintenance.md) |
-| [Dateien, Images und UrBackup wiederherstellen](de/wiederherstellung.md) | [Recover files, disk images and UrBackup](en/recovery.md) |
-| [Auf einem Ersatz-NAS weitersichern](de/wiederherstellung.md#auf-dem-ersatz-nas-weitersichern) | [Continue backups on a replacement NAS](en/recovery.md#continue-backups-on-a-replacement-nas) |
-| [Betrieb und Notfallvorsorge](de/betrieb.md) | [Operations and disaster preparedness](en/operations.md) |
+| [Erster Upload, Zeitfenster und Aufbewahrung](de/sicherung.md) | [First upload, time windows and retention](en/backup.md) |
+| [Btrfs, freier Platz und Cloud-Belegung](de/btrfs.md) | [Btrfs, free space and cloud usage](en/btrfs.md) |
+| [Geräte, Löschschutz und Offlinekopie](de/geraete.md) | [Computers, deletion safeguards and offline copies](en/devices.md) |
+| [Meldungen, Wiederherstellungsproben und E-Mail](de/wartung.md) | [Alerts, restore checks and email](en/maintenance.md) |
+| [Wiederherstellung und Weiterbetrieb auf einem Ersatz-NAS](de/wiederherstellung.md) | [Recovery and continuing backups on a replacement NAS](en/recovery.md) |
+| [Rescue für Windows und virtuelle Maschinen](de/rescue.md) | [Rescue for Windows and virtual machines](en/rescue.md) |
+| [Rettungsmedium mit Hiren’s BootCD PE](de/rettungsmedium.md) | [Recovery media with Hiren’s BootCD PE](en/recovery-media.md) |
+| [HTTPS, Einstellungen und Notfallvorsorge](de/betrieb.md) | [HTTPS, settings and disaster preparedness](en/operations.md) |
 
-## Was prüft urBackHive? / What does urBackHive check?
+**Über diese Seiten.** Dieses Repository beschreibt das Konzept und die Bedienung. Die Schaubilder verwenden vereinfachte Beispiele. Für eine Wiederherstellung benötigst du deine eigenen Sicherungen, die passenden Werkzeuge und bei verschlüsselten Kopien den zugehörigen Schlüssel.
 
-**Vor dem Upload** vergleicht urBackHive Stichproben mit dem Original auf dem NAS. **Nach dem Upload** kontrolliert es die gespeicherte Sicherungskette. Zusätzlich kannst du eine Datei oder einen Teil eines Images aus pCloud zurücklesen lassen. Die Proben können zwischen Rechnern wechseln. Bei Problemen kannst du dich per E-Mail benachrichtigen lassen.
-
-**Before upload**, urBackHive compares samples against the originals on the NAS. **After upload**, it checks the stored backup chain. You can also have it read a file or part of a disk image back from pCloud. These checks can rotate between computers. You can opt in to email alerts when issues arise.
-
-## UrBackup als Grundlage / How UrBackup works
-
-UrBackup ist eine quelloffene Backup-Lösung für mehrere Rechner. Clients erfassen Dateien und unterstützte Volumes. Ein zentraler Server plant die Aufträge und verwaltet die Sicherungsstände. In der Weboberfläche kannst du vorhandene Stände auswählen und daraus Dateien abrufen. [UrBackup-Funktionsübersicht](https://www.urbackup.org/features.html)
-
-UrBackup is open-source backup software for multiple computers. Clients capture files and supported volumes. A central server schedules their backups and manages recovery points. In the web interface you can select a backup point and retrieve files from it. [UrBackup feature overview](https://www.urbackup.org/features.html)
-
-![UrBackup-Clients liefern Dateien und Volumes an einen zentralen Server. Dieser verwaltet Dateistände und Images im Sicherungsspeicher. UrBackup clients send files and volumes to a central server that maintains file versions and images in backup storage.](bilder/urbackup-ablauf.png)
+**About these pages.** This repository explains the design and how to use it. The diagrams use illustrative examples. Recovery requires your own backups, compatible tools and the matching key for encrypted copies.

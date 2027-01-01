@@ -1,10 +1,12 @@
-# Maintenance and restore checks
+# Alerts and restore checks
 
-[Deutsch](../de/wartung.md) · [Overview](README.md) · [Backup](backup.md) · [Recovery](recovery.md)
+[Home](../README.md) · [Overview](README.md) · [Deutsch](../de/wartung.md) · **0.15.0 R5**
 
-**Which recovery point did the check cover?** The latest confirmed cloud copy and the last successful restore check can refer to different dates. In **Maintenance** (*Wartung*), compare the recovery point listed for each result before drawing conclusions.
+**How much do I know about my latest backup?** Open **Meldungen** (Alerts), which replaces **Wartung** (Maintenance). It lists current findings and the next step. The activity log also contains issues that have since been resolved. One alert can group several findings for a device.
 
-![The source check compares originals with the snapshot. The inventory check verifies the cloud chain. A restore check reads a file or disk image block from pCloud and compares it with the NAS.](../bilder/en/maintenance.png)
+Check the computer and the date first. The most recent inventory check, file sample and observed Windows boot may cover three different points.
+
+![Source and cloud checks answer different questions. A readback retrieves data, a full drill rebuilds the server separately and only an observed boot verifies that Windows reaches sign-in.](../bilder/en/maintenance.png)
 
 ## Read the source check
 
@@ -25,36 +27,42 @@ A later inventory check cannot repeat a comparison against the source as it was 
 
 Automatic inventory checks are enabled by default for pCloud. They wait for active jobs to finish and run after completed jobs and roughly once a day while idle. If scheduling is enabled, urBackHive warns when the latest confirmed point is more than 36 hours old.
 
-**Capacity and recovery.** Maintenance tracks free space on the Btrfs volume and across the pCloud account. It warns below 10% free space or when estimated capacity will run out in under 14 days. The forecast needs at least three daily readings and increasing usage. Other data in the account affects it too. The dependencies section explains why older points are still needed and checks compatibility with the expected UrBackup version. Check any separately stored offline copy yourself.
+If cleanup is on hold, open **Sperre prüfen**. [Review the reason before approving anything](devices.md#when-cleanup-is-on-hold). For a capacity warning, check [free space and the reading time](btrfs.md). **Abhängigkeiten und Notfallpaket** explains why older points are still needed. You still need to verify any copy stored offsite yourself.
 
 ## Read data back from pCloud
 
-In **Maintenance → Checks and notifications** (*Wartung → Prüfungen und Meldungen*), set the two schedules independently. The buttons next to the profile run a single check on demand.
+Expand **Meldungen → Prüfergebnisse und Wiederherstellungsproben** for the profile to see results and start individual checks. Use **Prüfplan und E-Mail** to schedule them. **Schutzregeln** sets the scope, thresholds and budget for each profile.
 
-| Action | What comes back from pCloud | What a successful check establishes |
+| Check | What it covers | What remains untested |
 | --- | --- | --- |
-| **Test file** (*Datei testen*) | One complete indexed file up to 1 MiB | Its SHA-256 checksum matches the file in the corresponding NAS snapshot. |
-| **Test image** (*Image testen*) | Up to 64 KiB from an allocated region of a Raw-CoW disk image | The sampled block matches the local block by SHA-256. The check skips holes and all-zero blocks. |
+| **Datei testen** (file) | SHA-256 comparison of an entire indexed file up to 64 MiB against its NAS copy. Optional partial checks cover up to 1 MiB of larger files. | The rest of a partially checked file and all other files. |
+| **Image testen** (image) | Up to 64 KiB in an allocated region of a Raw-CoW image. All-zero blocks are skipped. | The filesystem and boot process. |
+| **NTFS prüfen** (NTFS) | Associated boot areas and selected Windows system files in the matching image. | Whether the operating system actually starts. |
+| **Vollprobe** (full drill) | Rebuilds the database and backup data in a separate workspace. | Inspecting UrBackup and [observing Windows boot](rescue.md#verify-a-windows-boot) are separate steps. |
 
-The image stays unmounted. Checking whether an operating system boots requires a system recovery test. To verify that the entire UrBackup server works, perform an [isolated rebuild](recovery.md#rebuild-urbackup-and-its-backups-from-pcloud).
+### Plan coverage and download usage
 
-**Scheduling and client rotation**
+- **Schedule.** Enable automatic checks. For files and images separately, choose on demand, daily, every 7 days or every 30 days. Both default to on demand. Manual and failed attempts also affect the next due date.
+- **Selection.** With **Clients abwechselnd prüfen** enabled, computers that have never been checked go first. Image sampling rotates through partitions too. Select 1 to 12 files per round. You can nominate an important file for each device. Check whether it was actually compared.
+- **Results.** A missing index or matching NAS reference can leave a check unconfirmed. Success on another machine does not clear that finding. **Stand und Prüfsumme** identifies the point and content verified.
+- **Monthly budget.** Each profile shares one budget across manual and scheduled file, image and NTFS samples. Zero means no extra monthly cap. Each file or block sample may read up to 1,152 MiB, each NTFS check up to 8 GiB. Inventory checks, full drills, normal restores and offline copies use additional bandwidth outside this budget.
 
-1. Enable automatic checks for scheduled samples. Choose **On demand**, **Daily**, **Every 7 days** or **Every 30 days** for each type. Both start on demand in a new installation. Each attempt restarts its interval, including manual and unsuccessful attempts.
-2. Leave client rotation enabled to cover multiple computers. For each profile and check type, urBackHive selects an untested computer first, then the one that has gone longest without a check. Image checks also rotate partitions. With rotation off, selection follows the latest eligible backup across all computers.
-3. Open the history by client and partition to see which computer was checked and when. A successful check on another computer does not clear an existing warning.
+**Example for a slow connection.** Retrieving a 2 MiB file can mean fetching an entire 512 MiB segment. Compare the size checked with bytes downloaded. With one file sample a week and three eligible computers, a rotation takes roughly three weeks.
 
-**Example with three computers.** A file check every seven days covers one computer at a time. If all three remain available and eligible, a full rotation takes about three weeks. To check a particular file from a specific date, use [targeted recovery](recovery.md#retrieve-a-file-from-a-file-backup).
+### Plan a full drill
 
-**Download volume.** Even a small file can span several encrypted segments. The read limit is 1,152 MiB per sample, or up to 2,304 MiB if both checks are due together. The inventory check and network overhead are additional. The sample remains unconfirmed if the matching local reference, suitable content or a required index is missing, or if the check reaches its read limit before the comparison finishes.
+Choose **Nur erinnern** (reminder only) to decide when to initiate a full download. Select 30, 90 or 180 days. Automatic downloads require explicit approval, a separate test volume and a limit on the planned transfer size. Check storage, connectivity and possible additional transfers before approving. The next due check can trigger the download.
+
+Use **Geräte → Vollprobe vorbereiten** to prepare a rebuild manually. Inspect the catalog in the separate instance and open an important file. Record the correct job under **Vollprobe dokumentieren**. For Windows, verify that the tested image reached the sign-in screen before recording a successful boot. Release the workspace after verification.
 
 ## Receive email alerts
 
-1. In **Maintenance → Checks and notifications**, enable email alerts for problems. Alerts are off by default.
-2. Enter your provider’s SMTP settings and the sender and recipient addresses. Use TLS on port 465 or STARTTLS on port 587 as specified by your provider.
-3. Select **Testmail senden** to send a test email, then check the inbox and spam folder. Acceptance by the sending server is the first step. Confirm delivery at the recipient’s end as well.
-4. Save the settings. **Cancel** or Escape discards changes. A test email already sent cannot be recalled.
+1. Open **Meldungen → Prüfplan und E-Mail**. Enable **Bei Problemen per E-Mail informieren** and enter your mail provider’s settings, sender and recipient.
+2. Select **Testmail senden**. Check the inbox and spam folder. Acceptance by the mail server does not prove delivery.
+3. Choose **Speichern** to save. **Abbrechen** discards your edits. A test message already sent cannot be recalled.
 
-When new warnings arise, the message identifies the profile and the number of issues. Check **Maintenance** and the **activity log** for details. The alert omits file names and credentials. Disabling alerts and saving removes the stored email settings. If the NAS goes offline completely, it cannot send an alert itself.
+**Alert or report?** Alerts summarize new findings. Daily or weekly reports can also include computer names and backup dates. Choose a trusted recipient. For [offline copies](devices.md#the-offline-copy) and offsite recovery tools, check when you last read them successfully.
 
-[Understand storage usage](btrfs.md#read-pcloud-usage) · [Prepare for a NAS failure](operations.md)
+**If the NAS fails**, it may be unable to send a warning. Optional ntfy push notifications and an external heartbeat require destinations set up by an administrator. The heartbeat is sent every five minutes. An independent service can alert you when it stops. A heartbeat only confirms that the service checked in.
+
+[Devices and safeguards](devices.md) · [Retrieve a specific file](recovery.md#retrieve-a-file-from-a-file-backup) · [Disaster preparedness](operations.md)

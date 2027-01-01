@@ -1,6 +1,6 @@
 # Operation and disaster preparedness
 
-[Deutsch](../de/betrieb.md) · [Overview](README.md) · [Recovery](recovery.md) · [Maintenance](maintenance.md)
+[Home](../README.md) · [Overview](README.md) · [Deutsch](../de/betrieb.md) · **0.15.0 R5**
 
 A confirmed cloud point protects the UrBackup backup set if the NAS fails. Rebuilding also requires a working recovery environment, access to pCloud, and the personal recovery key package. Prepare these items before an outage.
 
@@ -18,6 +18,29 @@ Keep a copy of the recovery kit away from the NAS, such as on protected external
 The recovery kit should match the UrBackup version in use and the intended recovery environment. Review the recovery environment and instructions whenever the server changes.
 
 **Read or continue backing up?** A read-only key package is enough to retrieve data in the recovery VM. Keep the full key package if you plan to continue backups after losing the NAS. Make sure you can also sign in to pCloud independently of the NAS. See [continuing backups on a replacement NAS](recovery.md#continue-backups-on-a-replacement-nas).
+
+### Prepare three things separately
+
+- **Tools.** Set up [Rescue for Windows](rescue.md) and, if needed, a [UEFI recovery drive](recovery-media.md). Try booting and retrieving a file.
+- **Access.** Check that you can sign in to pCloud and unlock the matching key without the NAS. Plan an independent way to sign in if saved access is revoked.
+- **Data.** An [encrypted offline copy](devices.md#the-offline-copy) on a separate disk can make supported recovery points available without the internet. Updating a rescue drive does not refresh that copy.
+
+### Take settings to a replacement NAS
+
+Open **Einrichtung → Konfiguration sichern** (Setup → Back up configuration). Keep the encrypted export off the NAS and repeat after changes. It includes profiles, schedules, check intervals and protection flags. Keep the cloud credentials, key and export password separately. Recover the UrBackup database and files from the [recovery point](recovery.md).
+
+Prepare storage on the replacement NAS, import the full key package and connect to pCloud first. Choose **Einrichtung → Konfiguration einspielen** while the profile list is empty. Map sources and destinations and review the preview. Importing does not start an upload or cleanup. Verify workspaces, notifications, the offline destination and [continuation of the original chain](recovery.md#continue-backups-on-a-replacement-nas). Enable the schedule and cleanup separately. Configuration import is optional for file retrieval.
+
+## HTTPS and certificates
+
+The certificate lets your browser check which web service it is connecting to. It serves a different purpose from the key that unlocks your cloud backups. Open **Einrichtung → HTTPS und Zertifikate** (Setup → HTTPS and certificates) to find valid addresses, validity dates and the SHA-256 fingerprint.
+
+![Read the fingerprint on a trusted device. Compare the public certificate on the second computer, install only after a match and check the connection using a listed address.](../bilder/en/https.png)
+
+1. **Get a trusted reference.** Read the fingerprint on a previously verified device or use an independently checked reference from setup. Two values from the same unverified browser session are insufficient.
+2. **Compare on the other PC.** Download the public certificate. Compare the file’s complete SHA-256 fingerprint. If it differs, stop and check the address, date and source.
+3. **Set up access.** For a certificate managed by urBackHive, follow the **Windows-Anleitung** for your user account. Restart the browser and open a listed address. Investigate any remaining warning.
+4. **Renew in time.** A reminder appears 30 days before expiry. For a service-managed certificate, check the new certificate in the preview and install it on the affected PCs before activation. Verify access again afterwards. Update applications that use a fixed certificate copy. The issuer handles externally managed certificates.
 
 ## Everyday scheduling and transfers
 
@@ -40,7 +63,7 @@ The recovery kit should match the UrBackup version in use and the intended recov
 
 Each profile shows its settings alongside the latest result. The activity log records scheduled rate changes, interruptions, missing file indexes and skipped source comparisons. Upload compression figures reflect the segments processed so far.
 
-Under [Maintenance](maintenance.md), you can schedule inventory checks, read back sample files and disk image blocks, and enable email alerts. The [storage overview](btrfs.md#read-pcloud-usage) shows NAS usage, space per cloud destination and account capacity.
+Under [Alerts](maintenance.md), you can schedule inventory checks, read back sample files and disk image blocks, and enable email alerts. The [storage overview](btrfs.md#read-pcloud-usage) shows NAS usage, space per cloud destination and account capacity.
 
 You can export the visible activity log as text. With configuration permissions, you can clear the log and dashboard history. The dashboard then shows active jobs and jobs completed since the reset. The last confirmed cloud point stays visible. Job data needed for resuming transfers, recovery, and retention remains available.
 

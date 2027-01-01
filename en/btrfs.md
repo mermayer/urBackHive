@@ -1,6 +1,6 @@
 # What Btrfs brings to UrBackup
 
-[Deutsch](../de/btrfs.md) · [Overview](README.md) · [Backup](backup.md)
+[Home](../README.md) · [Overview](README.md) · [Deutsch](../de/btrfs.md) · **0.15.0 R5**
 
 UrBackup supports a dedicated backup mode for Btrfs. Each file backup on the NAS can be stored in its own **subvolume**. That gives recovery points separate file trees while their unchanged data blocks can be shared within the same filesystem. [UrBackup manual on Btrfs](https://www.urbackup.org/ServerAdminGuide-v2.5.x.pdf#page=35)
 
@@ -29,6 +29,22 @@ This is called **copy-on-write**. In the diagram, both points reference A, C, an
 2. **How much space does the NAS use?** Shared blocks occupy space only once within the filesystem. Btrfs compression can reduce the footprint further.
 3. **How much data will the next run send?** This depends on the baseline or deltas required, the matching server state, compression during upload and supporting metadata.
 4. **How much space does urBackHive occupy in pCloud?** This includes retained cloud data, older baselines still in use and incomplete uploads. A shared baseline counts once within a destination.
+
+## Why two nearly full bars can be fine
+
+Open **Btrfs & Speicher** (Btrfs and storage). Start with the measurement time and **Frei laut Btrfs** (estimated free space) for the whole volume. The detail bars use different scales. They show usage within space Btrfs has already assigned to file data and to metadata such as file names and directory entries.
+
+![Example with 1,000 GiB. The volume is 40 percent full. Data uses 392 of its allocated 400 GiB, metadata 8 of 10 GiB. A further 590 GiB is unallocated.](../bilder/en/space.png)
+
+In this simplified example with a single copy of each block, **400 GiB is in use**. The allocated 410 GiB has 10 GiB left. A further 590 GiB is a **shared reserve** that Btrfs can use to grow either area. The estimate of 600 GiB free already includes the 590 GiB. Adding the two figures would count the reserve twice. Duplicate metadata and other storage profiles can change the amount available. Use the filesystem estimate for planning. [How Btrfs reports space](https://btrfs.readthedocs.io/en/latest/btrfs-filesystem.html)
+
+| What you see | What to do |
+| --- | --- |
+| Ample reserve, recent reading, no device errors | Check the trend. High percentages on the detail bars alone are normal in this situation. |
+| Little free space or a rapidly shrinking reserve | Check other applications and snapshots on the volume. Allow room for the next backup and for recovery. |
+| Stale measurement or device errors | Refresh the reading. Expand the error counters and compare them with NAS logs. Investigate new or rising counts even if space is plentiful. |
+
+The forecast covers the **entire volume**. It needs at least three daily readings and rising usage. urBackHive warns below 10% free space or with fewer than 14 days of estimated capacity left. The compression report's **Referenced** figure counts shared data more than once. Compare **Uncompressed** and **Disk usage** for the same set of files to see compression savings.
 
 ## Read pCloud usage
 

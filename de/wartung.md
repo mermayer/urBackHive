@@ -1,10 +1,12 @@
-# Wartung und Wiederherstellungsproben
+# Meldungen und Wiederherstellungsproben
 
-[English](../en/maintenance.md) · [Überblick](README.md) · [Sicherung](sicherung.md) · [Wiederherstellung](wiederherstellung.md)
+[Startseite](../README.md) · [Überblick](README.md) · [English](../en/maintenance.md) · **0.15.0 R5**
 
-**Welche Aussage gilt für meinen letzten Stand?** Eine bestätigte Cloud-Kopie und eine gelungene Wiederherstellungsprobe können verschiedene Zeitpunkte betreffen. Vergleiche unter **Wartung** zuerst den Stand der letzten Sicherung mit dem Stand der letzten Probe.
+**Wie viel weiß ich über meinen letzten Stand?** Unter **Meldungen** findest du die aktuellen Befunde und den nächsten Schritt. Dieser Menüpunkt ersetzt **Wartung**. Das **Protokoll** zeigt auch inzwischen erledigte Ereignisse. Eine Meldung kann mehrere Hinweise zu einem Gerät bündeln.
 
-![Die Quellprüfung vergleicht Original und Snapshot. Die Bestandsprüfung kontrolliert die Cloud-Kette. Eine Wiederherstellungsprobe liest eine Datei oder einen Image-Block zurück und vergleicht ihn mit dem NAS.](../bilder/de/wartung.png)
+Prüfe zuerst den Rechner und den Zeitpunkt. Die letzte Bestandsprüfung, eine Dateiprobe und der letzte tatsächliche Windows-Start können drei verschiedene Stände betreffen.
+
+![Quellvergleich und Bestandsprüfung kontrollieren unterschiedliche Dinge. Die Leseprobe holt Daten zurück, die Vollprobe baut den Server getrennt auf und erst ein beobachteter Start bestätigt die Windows-Anmeldung.](../bilder/de/wartung.png)
 
 ## Die Quellprüfung lesen
 
@@ -25,36 +27,42 @@ Eine spätere Bestandsprüfung kann den ursprünglichen Quellvergleich nicht nac
 
 Die automatische Bestandsprüfung ist für pCloud standardmäßig aktiv. Sie wartet auf laufende Aufträge und prüft nach abgeschlossenen Läufen sowie ungefähr täglich im Leerlauf. Bei aktivem Zeitplan erscheint ein Hinweis, wenn der jüngste bestätigte Stand älter als 36 Stunden ist.
 
-**Speicher und Wiederaufbau.** Die Wartung zeigt den freien Platz auf dem Btrfs-Volume und im gesamten pCloud-Konto. Sie warnt bei weniger als 10 % freiem Platz oder einer geschätzten Restlaufzeit unter 14 Tagen. Für die Schätzung braucht es mindestens drei Tageswerte und steigende Belegung. Auch andere Daten im Konto beeinflussen die Prognose. Unter **Abhängigkeiten und Notfallpaket** siehst du, warum ältere Stände noch gebraucht werden und ob die vorgesehene UrBackup-Version passt. Eine separat gelagerte Offlinekopie musst du selbst auf Aktualität prüfen.
+Für eine pausierte Bereinigung öffne **Sperre prüfen**. [Was vor einer Bestätigung zu klären ist](geraete.md#wenn-die-bereinigung-wartet). Bei einer Speicherwarnung vergleiche [freien Platz und Messzeit](btrfs.md). Unter **Abhängigkeiten und Notfallpaket** siehst du, warum ältere Stände noch benötigt werden. Die Kontrolle einer extern gelagerten Kopie bleibt deine Aufgabe.
 
 ## Daten aus pCloud zurücklesen
 
-Unter **Wartung → Prüfungen und Meldungen** kannst du beide Proben unabhängig voneinander planen. Die Schaltflächen beim Profil starten eine einzelne Probe.
+Öffne **Meldungen → Prüfergebnisse und Wiederherstellungsproben** beim Profil. Dort kannst du auch einzelne Prüfungen anstoßen. Für den Zeitplan öffne **Prüfplan und E-Mail**. **Schutzregeln** legt Umfang, Grenzwerte und Budget für das jeweilige Profil fest.
 
-| Aktion | Was aus pCloud zurückkommt | Was ein Erfolg belegt |
+| Prüfung | Was verglichen wird | Was offen bleibt |
 | --- | --- | --- |
-| **Datei testen** | Eine vollständige, indexierte Datei bis 1 MiB | Die SHA-256-Prüfsumme der zurückgelesenen Datei stimmt mit der Datei im passenden NAS-Snapshot überein. |
-| **Image testen** | Bis zu 64 KiB aus einem belegten Bereich eines Raw-CoW-Abbilds | Der geprüfte Block stimmt per SHA-256 mit dem lokalen Block überein. Leere Bereiche und reine Nullblöcke werden übersprungen. |
+| **Datei testen** | Vollständige indexierte Datei bis 64 MiB mit derselben Datei auf dem NAS per SHA-256. Für größere Dateien kann eine Teilprobe bis 1 MiB erlaubt werden. | Bei einer Teilprobe alle übrigen Bereiche. Bei einer vollständigen Probe alle anderen Dateien. |
+| **Image testen** | Bis zu 64 KiB aus einem belegten Bereich eines Raw-CoW-Abbilds. Reine Nullblöcke werden übersprungen. | Dateisystem und Startfähigkeit. |
+| **NTFS prüfen** | Zugehörige Startbereiche und ausgewählte Windows-Systemdateien im passenden Systemabbild. | Ob das Betriebssystem tatsächlich startet. |
+| **Vollprobe** | Datenbank und Sicherungsbestand werden in einem getrennten Bereich wiederaufgebaut. | Die Kontrolle in UrBackup und der [beobachtete Windows-Start](rescue.md#den-windows-start-prüfen) sind eigene Schritte. |
 
-Für die Image-Probe bleibt das Abbild geschlossen. Ob ein Betriebssystem startet, lässt sich erst mit einer entsprechenden Systemwiederherstellung prüfen. Auch für die Funktionsprüfung des gesamten UrBackup-Servers brauchst du einen [isolierten Wiederaufbau](wiederherstellung.md#den-urbackup-bestand-aus-pcloud-wiederaufbauen).
+### Umfang und Datenverbrauch planen
 
-**Zeitplan und Clientwechsel**
+- **Zeitplan.** Aktiviere die Automatik. Wähle für Dateien und Images getrennt zwischen manueller Anforderung, täglich, alle 7 oder alle 30 Tage. Bei einer neuen Einrichtung beginnen beide auf Anforderung. Auch manuelle oder fehlgeschlagene Versuche beeinflussen die nächste Fälligkeit.
+- **Auswahl.** Mit **Clients abwechselnd prüfen** kommen bisher ungeprüfte Rechner zuerst an die Reihe. Bei Images wechseln auch die Partitionen. Pro Runde lassen sich 1 bis 12 Dateien berücksichtigen. Bei Bedarf hinterlegst du pro Gerät eine wichtige Datei. Prüfe, ob sie tatsächlich verglichen wurde.
+- **Ergebnis.** Fehlen beispielsweise Index oder passender NAS-Stand, bleibt die Probe offen. Ein Erfolg auf einem anderen Rechner erledigt diesen Hinweis nicht. Sieh unter **Stand und Prüfsumme** nach, welche Datei oder welcher Bereich geprüft wurde.
+- **Monatsbudget.** Pro Profil gilt es gemeinsam für manuelle und automatische Datei-, Image- und NTFS-Stichproben. 0 bedeutet keine zusätzliche Monatsgrenze. Je Datei- oder Blockprobe können bis zu 1.152 MiB, pro NTFS-Probe bis zu 8 GiB gelesen werden. Bestandsprüfungen, Vollproben, normale Wiederherstellungen und Offlinekopien werden gesondert übertragen.
 
-1. Aktiviere **Automatisch prüfen** für geplante Proben. Wähle je Prüfart **Nur auf Anforderung**, **Täglich**, **Alle 7 Tage** oder **Alle 30 Tage**. Bei einer neuen Einrichtung stehen beide Proben auf Anforderung. Jeder Versuch setzt das jeweilige Intervall neu in Gang, auch ein manueller oder fehlgeschlagener.
-2. Lass **Clients abwechselnd prüfen** eingeschaltet, wenn mehrere Rechner gesichert werden. Pro Profil und Prüfart kommt zuerst ein noch ungeprüfter Rechner an die Reihe, danach der am längsten nicht geprüfte. Bei Images wechseln auch die Partitionen. Ohne Wechsel zählt der neueste passende Stand über alle Rechner.
-3. Öffne **Letzte Prüfung je Client und Partition**. Dort siehst du, welcher Rechner wann geprüft wurde. Die erfolgreiche Prüfung eines anderen Rechners hebt eine bestehende Warnung nicht auf.
+**Beispiel für einen langsamen Anschluss.** Eine zurückgeholte Datei kann nur 2 MiB groß sein und trotzdem den Abruf eines 512-MiB-Segments auslösen. Vergleiche deshalb geprüfte Dateigröße und heruntergeladene Daten. Bei einer Dateiprobe pro Woche und drei geeigneten Rechnern dauert eine vollständige Runde ungefähr drei Wochen.
 
-**Beispiel mit drei Rechnern.** Bei einer Dateiprobe alle sieben Tage kommt pro Termin ein Rechner an die Reihe. Sind alle drei durchgehend verfügbar und geeignet, dauert eine Runde etwa drei Wochen. Für eine bestimmte Datei aus einem bestimmten Stand verwende die [gezielte Wiederherstellung](wiederherstellung.md#eine-datei-aus-einer-dateisicherung-holen).
+### Eine Vollprobe einplanen
 
-**Datenverbrauch.** Eine kleine Datei kann über mehrere verschlüsselte Segmente verteilt sein. Für jede Probe gilt ein Leselimit von 1.152 MiB. Sind beide Proben fällig, sind das zusammen bis zu 2.304 MiB. Die Bestandsprüfung und der zusätzliche Netzwerkverkehr kommen hinzu. Fehlt eine passende lokale Referenz, ein geeigneter Inhalt oder ein benötigter Index, bleibt die Probe unbestätigt. Das gilt auch beim Erreichen des Leselimits ohne vollständigen Vergleich.
+Wähle **Nur erinnern**, wenn du den vollständigen Download selbst starten möchtest. Möglich sind Abstände von 30, 90 oder 180 Tagen. Für die automatische Durchführung brauchst du eine ausdrückliche Freigabe, ein separates Testvolume und ein Limit für die geplante Datenmenge. Prüfe Platz, Verbindung und mögliche Zusatzübertragungen vor der Freigabe. Die nächste fällige Prüfung kann bereits den Download auslösen.
+
+Unter **Geräte → Vollprobe vorbereiten** kannst du den Wiederaufbau gezielt vorbereiten. Prüfe danach in der getrennten Instanz den Katalog und öffne eine wichtige Datei. Dokumentiere den richtigen Auftrag unter **Vollprobe dokumentieren**. Für ein Windows-System gehört dazu die beobachtete Anmeldung des getesteten Images. Gib den Testbereich erst nach der Kontrolle frei.
 
 ## Warnungen per E-Mail erhalten
 
-1. Wähle **Wartung → Prüfungen und Meldungen → Bei Problemen per E-Mail informieren**. Die Benachrichtigung ist anfangs ausgeschaltet.
-2. Trage die SMTP-Daten deines Anbieters, Absender und Empfänger ein. Wähle passend zum Anbieter TLS auf Port 465 oder STARTTLS auf Port 587.
-3. Klicke auf **Testmail senden**. Kontrolliere Posteingang und Spam-Ordner. Die Annahme durch den Mailserver ist der erste Schritt, der Eingang beim Empfänger der zweite.
-4. Übernimm die Einstellungen mit **Speichern**. **Abbrechen** oder die Escape-Taste verwirft Änderungen. Eine bereits versandte Testmail bleibt versandt.
+1. Öffne **Meldungen → Prüfplan und E-Mail**. Aktiviere **Bei Problemen per E-Mail informieren** und trage die Daten des Mailanbieters, Absender und Empfänger ein.
+2. Wähle **Testmail senden**. Kontrolliere Posteingang und Spam-Ordner. Die Annahme durch den Mailserver beweist noch keine Zustellung.
+3. Übernimm die Einstellungen mit **Speichern**. **Abbrechen** verwirft die Eingaben. Eine bereits versandte Testmail bleibt versandt.
 
-Bei neuen Warnungen nennt die Nachricht das Profil und die Anzahl der Hinweise. Details findest du unter **Wartung** und im **Protokoll**. Die Warnmail enthält keine Dateinamen oder Zugangsdaten. Wenn du die Benachrichtigung ausschaltest und speicherst, entfernt urBackHive die hinterlegten Mail-Einstellungen. Wenn das NAS ganz ausfällt, kann es selbst keine Warnmail mehr senden.
+**Warnung oder Bericht?** Die Warnung fasst neue Hinweise zusammen. Ein täglicher oder wöchentlicher Bericht kann zusätzlich Rechnernamen und Sicherungszeitpunkte enthalten. Wähle dafür einen vertrauenswürdigen Empfänger. Für eine [Offlinekopie](geraete.md#die-offlinekopie) und die externe Rettungsausrüstung solltest du auch den letzten erfolgreichen Lesetest kontrollieren.
 
-[Speicherplatz einordnen](btrfs.md#die-belegung-in-pcloud-lesen) · [Für einen NAS-Ausfall vorsorgen](betrieb.md)
+**Wenn das NAS ausfällt**, kann es selbst keine Warnmail mehr versenden. Optional gibt es Push über ntfy und ein externes Lebenszeichen. Hierfür müssen die Ziele zuerst administrativ eingerichtet werden. Das Lebenszeichen kommt alle fünf Minuten. Ein unabhängiger Empfänger kann bei Ausbleiben alarmieren. Ein eingetroffenes Lebenszeichen sagt lediglich, dass der Dienst sich gemeldet hat.
+
+[Geräte und Löschschutz](geraete.md) · [Eine bestimmte Datei zurückholen](wiederherstellung.md#eine-datei-aus-einer-dateisicherung-holen) · [Notfallvorsorge](betrieb.md)

@@ -1,6 +1,6 @@
 # Was Btrfs für UrBackup bringt
 
-[English](../en/btrfs.md) · [Überblick](README.md) · [Sicherung](sicherung.md)
+[Startseite](../README.md) · [Überblick](README.md) · [English](../en/btrfs.md) · **0.15.0 R5**
 
 UrBackup kennt einen besonderen Sicherungsmodus für Btrfs. Jede Dateisicherung kann auf dem NAS als eigenes **Subvolume** liegen. Das gibt den Sicherungsständen getrennte Dateibäume, obwohl ihre unveränderten Datenblöcke gemeinsam im selben Dateisystem liegen können. [UrBackup-Handbuch zu Btrfs](https://www.urbackup.org/ServerAdminGuide-v2.5.x.pdf#page=35)
 
@@ -29,6 +29,22 @@ Das Verfahren heißt **Copy-on-Write**. Im Bild oben referenzieren beide Sicheru
 2. **Wie viel Platz belegen die Daten auf dem NAS?** Gemeinsam genutzte Blöcke belegen innerhalb des Dateisystems nur einmal Platz. Btrfs-Kompression kann den Bedarf weiter senken.
 3. **Wie viel geht beim nächsten Lauf über die Leitung?** Dafür zählen die Vollbasis oder die nötigen Deltas, der zum Stand gehörende Serverzustand, die Kompression beim Upload und die Verwaltungsdaten.
 4. **Wie viel belegt urBackHive in pCloud?** Dazu gehören alle noch benötigten Cloud-Daten einschließlich älterer Basen und noch nicht abgeschlossener Übertragungen. Eine gemeinsam genutzte Basis zählt im selben Ziel nur einmal.
+
+## Warum zwei fast volle Balken harmlos sein können
+
+Öffne **Btrfs & Speicher**. Lies zuerst den Messzeitpunkt und **Frei laut Btrfs** für das gesamte Volume. Die Detailbalken haben einen anderen Maßstab. Sie zeigen, wie viel von den bereits für Dateien und für Verwaltungsdaten zugeteilten Bereichen belegt ist. Zu den Metadaten gehören etwa Dateinamen und Verzeichniseinträge.
+
+![Beispiel mit 1.000 GiB. Das Volume ist zu 40 Prozent belegt. Im zugeteilten Datenbereich sind 392 von 400 GiB belegt, bei den Metadaten 8 von 10 GiB. Weitere 590 GiB sind noch nicht zugeteilt.](../bilder/de/speicher.png)
+
+Im vereinfachten Beispiel mit je einer Kopie sind **400 GiB belegt**. Von den zugeteilten 410 GiB sind 10 GiB frei. Weitere 590 GiB bilden eine **gemeinsame Reserve**. Aus ihr kann Btrfs beide Bereiche erweitern. Die 590 GiB stecken bereits in der groben Rechnung von 600 GiB freiem Platz. Wer beide Angaben addiert, zählt die Reserve doppelt. Bei mehrfach gespeicherten Metadaten oder anderen Speicherprofilen fällt die nutzbare Menge anders aus. Maßgeblich ist die Schätzung des Dateisystems. [Btrfs zur Speicherberechnung](https://btrfs.readthedocs.io/en/latest/btrfs-filesystem.html)
+
+| Was du siehst | Wie du vorgehst |
+| --- | --- |
+| Große Reserve, aktueller Messwert, keine Gerätefehler | Auch bei hohem Füllstand der Detailbalken reicht zunächst ein Blick auf den Verlauf. |
+| Wenig Platz oder schnell schrumpfende Reserve | Prüfe auch andere Anwendungen und Snapshots auf demselben Volume. Plane Platz für die nächste Sicherung und für eine Wiederherstellung ein. |
+| Messung veraltet oder Gerätefehler gemeldet | Aktualisiere die Messung. Öffne die Fehlerzähler und vergleiche sie mit dem NAS-Protokoll. Prüfe neue oder steigende Werte auch bei viel freiem Platz. |
+
+Die Reichweite ist eine Schätzung für das **gesamte Volume**. Sie benötigt mindestens drei Tageswerte und steigende Belegung. Unter 10 % freiem Speicher oder weniger als 14 Tagen geschätzter Reichweite warnt urBackHive. Bei der Kompressionsmessung zeigt **Referenziert** auch mehrfach verwendete Daten. Für den Platzgewinn durch Kompression vergleiche **Unkomprimiert** mit **Belegt** im selben Messbereich.
 
 ## Die Belegung in pCloud lesen
 

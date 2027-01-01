@@ -1,8 +1,10 @@
 # urBackHive overview
 
-[Deutsch](../de/README.md) · [Home](../README.md)
+[Home](../README.md) · [Deutsch](../de/README.md) · **0.15.0 R5** · Rescue 0.7.0
 
-**Version 0.13.0** · [Set up a backup](backup.md) · [Understand the checks](maintenance.md) · [Continue backups after a failure](recovery.md#continue-backups-on-a-replacement-nas)
+**UrBackup** backs up your computers. **urBackHive** runs on the NAS and keeps an encrypted copy in pCloud. **urBackHive Rescue** is the Windows recovery application. With the right credentials and key you can read from pCloud even if the NAS fails. Without internet access, you need an offline copy prepared in advance.
+
+[First backup](backup.md) · [Devices and safeguards](devices.md) · [Alerts](maintenance.md) · [Rescue for Windows](rescue.md) · [Boot media](recovery-media.md)
 
 ## How UrBackup works
 
@@ -73,12 +75,15 @@ urBackHive runs independently on the NAS. Each profile groups the source, destin
 | Your question | Where to look |
 | --- | --- |
 | How recent is the copy? | The dashboard shows when urBackHive **captured** the data. Cloud confirmation can come hours later. |
+| Is each computer up to date? | [Devices](devices.md) shows file backups, disk images and the boot partitions associated with Windows. |
+| Why has cleanup stopped? | [Deletion safeguards](devices.md#when-cleanup-is-on-hold) shows which points are protected and what change needs review. |
 | Was the source checked? | The [source check](maintenance.md#read-the-source-check) counts the samples compared and skipped. |
-| Can I retrieve my data? | [Maintenance](maintenance.md) shows the inventory check, samples read back and the recovery point each result covers. |
+| Can I retrieve my data? | [Alerts](maintenance.md) shows the inventory check, samples read back and the recovery point each result covers. |
 | How much space does urBackHive use? | The storage overview shows [usage per cloud destination](btrfs.md#read-pcloud-usage) alongside total pCloud account usage. |
 
 ## Which recovery path fits?
 
+- **The PC will not boot.** A prepared [UEFI recovery drive](recovery-media.md) gives you an independent environment. With the NAS online you can also [start a supported Windows image in a VM](rescue.md#start-windows-in-a-vm).
 - **A file is missing.** Open a suitable local recovery point or retrieve the file from pCloud.
 - **A file is inside a disk image.** Open the supported image in read-only mode and copy out the file.
 - **The UrBackup catalog is damaged.** Restore the matching server state to a separate instance and check its relationship to the existing backup data.

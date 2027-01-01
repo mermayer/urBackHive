@@ -1,6 +1,6 @@
 # Backing up UrBackup to pCloud
 
-[Deutsch](../de/sicherung.md) · [Overview](README.md) · [Recovery](recovery.md) · [Maintenance](maintenance.md)
+[Home](../README.md) · [Overview](README.md) · [Deutsch](../de/sicherung.md) · **0.15.0 R5**
 
 urBackHive sends a consistent UrBackup capture to pCloud. Capture takes place on the NAS. During the upload, UrBackup is already back to working with its local backups.
 
@@ -23,6 +23,12 @@ urBackHive sends a consistent UrBackup capture to pCloud. Capture takes place on
 4. **Choose a format.** If space on the NAS is limited, buffer one segment at a time. Preparing the entire export requires room for the full encrypted transfer. You can adjust segment size and set Zstandard compression independently for the baseline and for deltas.
 5. **Choose retention.** The default keeps the three most recent confirmed points and up to two additional older weekly points. Both counts are configurable. Cleanup accounts for required baselines and deltas.
 
+### Example of a slow overnight upload
+
+Suppose capture is scheduled for 02:00 and can wait for UrBackup until 07:30. If the last computer finishes at 02:40, urBackHive can capture the data then. You might allow a higher upload speed until 08:00 and a lower one for the rest of the day. Changing the limit leaves the capture time unchanged. A local backup made at 09:00 must wait for the next capture.
+
+If the waiting period expires while UrBackup is busy, check the alert for the missed run. If a transfer is still active, check that job before requesting another one. [Resume a transfer](operations.md#if-a-transfer-stops)
+
 ## What happens during a run
 
 **Capture.** urBackHive checks whether UrBackup is still working. Once the server is idle, urBackHive briefly stops it for a controlled capture. It captures the completed Btrfs backups and the matching active server state, including the database, catalog, settings, and server identity. The additional database copy created by regular UrBackup maintenance stays on the NAS. UrBackup starts again after capture.
@@ -31,7 +37,7 @@ urBackHive sends a consistent UrBackup capture to pCloud. Capture takes place on
 
 **Upload.** urBackHive encrypts the data needed for the recovery point before sending it. Optional Zstandard compression can reduce the transfer size. The upload is split into segments. A paused or interrupted job can resume using the segments that were already confirmed. An interrupted segment may need to be sent again. In segmented mode, the local buffer can be smaller than the full baseline. While confirmation from pCloud is pending, urBackHive keeps the affected segment in the buffer. Leave the buffer in place and [check the job status](operations.md#if-a-transfer-stops).
 
-**Index files.** While exporting suitable Btrfs baselines and deltas, urBackHive automatically builds a file index. It records which segments contain the data needed for each file. Small indexes are kept in the encrypted record for the recovery point. urBackHive stores larger indexes in multiple encrypted sections. If a data stream lacks an index, the job reports a warning. The affected backup can still be recovered using its Btrfs baseline and required deltas.
+**Find individual files.** urBackHive automatically creates an encrypted file index for supported baselines and deltas. It lets you select a file without first rebuilding the entire backup. A missing index warning means that direct access to the affected files is limited. You can still rebuild the backup from a complete baseline and its required deltas.
 
 **Confirm.** urBackHive checks the required cloud objects against their checksums and publishes a signed record when the recovery point is complete. Job status distinguishes waiting, active, and completed work. The initial confirmation can take longer, depending on the volume of data and the upload limit. [Automatic maintenance](maintenance.md) then checks the inventory. You can schedule separate read-back checks for files and disk images.
 
@@ -46,5 +52,11 @@ Retention determines which dates are offered for recovery. An older baseline can
 **Example of weekly retention.** If the three latest points fall on Monday, Tuesday and Wednesday, the last confirmed point of the previous week can remain as an additional weekly point. If Sunday is still one of the three most recent points, its week is already covered. The profile’s time zone determines the week boundaries. Required baselines can be older than every date offered for recovery.
 
 **Example.** A computer creates a new file backup in the afternoon. The next scheduled urBackHive run captures the completed backup and its matching database. With a baseline in place, the changes are sent to pCloud in encrypted form. The file versions become selectable in the new recovery point after confirmation.
+
+### Why older data can remain in pCloud
+
+![An example chain with a baseline, two deltas and a chosen point. The latest point still needs its predecessors. An independent old branch can expire after review.](../bilder/en/dependencies.png)
+
+The retention count limits the number of **points you can go back to**. It does not cap storage usage. Data for a computer removed locally can still be part of an older protected baseline. urBackHive checks which components have no remaining dependents. It may release local snapshots and cloud space at different times. Leave individual components in place. [Review retention and safeguards](devices.md#when-cleanup-is-on-hold)
 
 [Understand storage and upload size](btrfs.md) · [Operation and disaster preparedness](operations.md)

@@ -1,8 +1,10 @@
 # urBackHive im Überblick
 
-[English](../en/README.md) · [Startseite](../README.md)
+[Startseite](../README.md) · [English](../en/README.md) · **0.15.0 R5** · Rescue 0.7.0
 
-**Version 0.13.0** · [Sicherung einrichten](sicherung.md) · [Prüfungen verstehen](wartung.md) · [Nach einem Ausfall weitersichern](wiederherstellung.md#auf-dem-ersatz-nas-weitersichern)
+**UrBackup** sichert die Rechner. **urBackHive** läuft auf dem NAS und hält eine verschlüsselte Kopie in pCloud bereit. **urBackHive Rescue** ist die Windows-Anwendung für die Wiederherstellung. Wenn das NAS ausfällt, kannst du mit Zugang und Schlüssel auch direkt aus pCloud lesen. Ohne Internet brauchst du eine vorher erstellte Offlinekopie.
+
+[Erste Sicherung](sicherung.md) · [Geräte und Löschschutz](geraete.md) · [Meldungen](wartung.md) · [Rescue für Windows](rescue.md) · [Startmedium](rettungsmedium.md)
 
 ## Wie UrBackup funktioniert
 
@@ -73,12 +75,15 @@ urBackHive läuft eigenständig auf dem NAS. Unter **Profile** siehst du Quelle,
 | Deine Frage | Wo du die Antwort findest |
 | --- | --- |
 | Wie aktuell ist die Kopie? | In der Übersicht steht, wann urBackHive den Stand **erfasst** hat. Die Bestätigung in pCloud kann Stunden später erfolgen. |
+| Welcher Rechner ist wirklich aktuell? | [Geräte](geraete.md) trennt Dateisicherungen, Images und die zu Windows gehörenden Startpartitionen. |
+| Warum wartet die Bereinigung? | [Löschschutz](geraete.md#wenn-die-bereinigung-wartet) zeigt, welche Stände geschützt sind und welche Änderung zu prüfen ist. |
 | Wurde die Quelle geprüft? | Die [Quellprüfung](wartung.md#die-quellprüfung-lesen) zählt verglichene und ausgelassene Stichproben. |
-| Kann ich Daten zurückholen? | Unter [Wartung](wartung.md) siehst du Bestandsprüfung, zurückgelesene Stichproben und den jeweils geprüften Stand. |
+| Kann ich Daten zurückholen? | Unter [Meldungen](wartung.md) siehst du Bestandsprüfung, zurückgelesene Stichproben und den jeweils geprüften Stand. |
 | Wie viel Platz braucht urBackHive? | **Btrfs & Speicher** zeigt die [Belegung pro Cloud-Ziel](btrfs.md#die-belegung-in-pcloud-lesen) neben dem gesamten pCloud-Konto. |
 
 ## Welcher Weg passt zum Ausfall?
 
+- **Der PC startet nicht.** Ein vorbereitetes [UEFI-Rettungsmedium](rettungsmedium.md) bietet eine unabhängige Arbeitsumgebung. Bei erreichbarem NAS kannst du ein passendes Windows-Image auch [in einer VM starten](rescue.md#windows-in-einer-vm-starten).
 - **Eine Datei fehlt.** Öffne den passenden lokalen Stand oder rufe die benötigte Datei aus pCloud ab.
 - **Eine Datei steckt in einem Image.** Öffne das unterstützte Abbild schreibgeschützt und kopiere die benötigte Datei heraus.
 - **Der UrBackup-Katalog ist beschädigt.** Stelle den passenden Serverzustand in einer getrennten Instanz wieder her und prüfe seine Zuordnung zu den vorhandenen Daten.
